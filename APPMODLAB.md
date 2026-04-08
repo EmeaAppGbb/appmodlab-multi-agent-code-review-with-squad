@@ -1,30 +1,19 @@
 ---
-title: Multi-Agent Code Review with SQUAD
-description: Configure specialized SQUAD review agents to catch security, performance, and API design issues in a fintech payment processing API
-category: Agentic Software Development
-priority: P2
-languages: [Python, TypeScript]
-duration: 3-4 hours
-prerequisites:
-  - Completed "Getting Started with SQUAD" lab
-  - Python and FastAPI experience
-  - Understanding of code review best practices
-  - Familiarity with security concepts (OWASP Top 10)
-learning_objectives:
-  - Configure specialized SQUAD review agents with focused charters
-  - Define review checklists and severity classifications
-  - Implement quality gates that aggregate multi-agent findings
-  - Create rejection protocols with clear merge/block criteria
-  - Balance review thoroughness with development velocity
-branch_structure:
-  main: Completed lab with full documentation
-  legacy: PayStream with basic SQUAD Eyes configuration
-  solution: PayStream with full multi-agent review pipeline
-  step-1-security-agent: Security-focused reviewer agent
-  step-2-performance-agent: Performance-focused reviewer agent
-  step-3-api-design-agent: API design reviewer agent
-  step-4-quality-gates: Aggregated quality gates and rejection protocols
-  step-5-demonstration: Sample PRs reviewed by the full pipeline
+title: "Multi-Agent Code Review with SQUAD"
+description: "Comprehensive code review pipeline with specialized SQUAD agents and quality gates"
+authors: ["marconsilva"]
+category: "Agentic Software Development"
+industry: "Financial Services"
+services: []
+languages: ["Python"]
+frameworks: ["FastAPI", "SQLAlchemy", "PostgreSQL", "Redis", "Celery"]
+modernizationTools: []
+agenticTools: ["SQUAD"]
+tags: ["code-review", "fintech", "payment-processing", "security", "quality-gates"]
+extensions: ["github.copilot"]
+thumbnail: ""
+video: ""
+version: "1.0.0"
 ---
 
 # Multi-Agent Code Review with SQUAD
