@@ -575,6 +575,33 @@ After completing this lab, you should be able to:
 - [FastAPI Best Practices](https://fastapi.tiangolo.com/tutorial/best-practices/)
 - [SQLAlchemy Performance Tips](https://docs.sqlalchemy.org/en/20/faq/performance.html)
 
+## Initial Application Screenshots
+
+### Project Structure
+The PayStream fintech API project layout showing source code, Docker configuration, CI/CD workflow, and test suite:
+
+![Project Structure](assets/screenshots/01-project-structure.png)
+
+### Docker Compose Architecture
+Four-service architecture: FastAPI app (port 8000), PostgreSQL 16, Redis 7, and Celery worker:
+
+![Docker Compose Architecture](assets/screenshots/02-docker-compose-architecture.png)
+
+### Security Vulnerabilities (Intentional)
+Sample issues the SQUAD Security Inspector is designed to catch — SQL injection, permissive CORS, and error exposure:
+
+![Security Issues](assets/screenshots/03-security-issues.png)
+
+### Performance & API Design Issues (Intentional)
+N+1 queries, unbounded result sets, and inconsistent error handling patterns for the Performance Auditor and API Design Reviewer:
+
+![Performance & API Design Issues](assets/screenshots/04-performance-api-issues.png)
+
+### SQUAD Inspection Pipeline & Quality Gates
+The four specialized review agents, severity-based rejection protocol, and CI/CD workflow configuration:
+
+![SQUAD Pipeline & Quality Gates](assets/screenshots/05-squad-pipeline-quality-gates.png)
+
 ## Next Steps
 
 - Explore "Advanced SQUAD Workflows" lab
