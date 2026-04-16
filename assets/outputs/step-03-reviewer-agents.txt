@@ -1,0 +1,92 @@
+ÔùÅ List directory .
+  Ôöö 15 files found
+
+ÔùÅ Search (glob)
+  Ôöé ".squad/**/*"
+  Ôöö No matches found
+
+ÔùÅ List directory .squad
+  Ôöö 14 files found
+
+ÔùÅ Read team.md
+  Ôöé .squad\team.md
+  Ôöö 19 lines read
+
+ÔùÅ List directory .squad\agents
+  Ôöö 2 files found
+
+ÔùÅ List directory .squad\agents\ralph
+  Ôöö 2 files found
+
+ÔùÅ List directory .squad\agents\scribe
+  Ôöö 2 files found
+
+ÔùÅ Read charter.md
+  Ôöé .squad\agents\ralph\charter.md
+  Ôöö 20 lines read
+
+ÔùÅ Read history.md
+  Ôöé .squad\agents\scribe\history.md
+  Ôöö 16 lines read
+
+ÔùÅ Read charter.md
+  Ôöé .squad\agents\scribe\charter.md
+  Ôöö 20 lines read
+
+ÔùÅ Read history.md
+  Ôöé .squad\agents\ralph\history.md
+  Ôöö 16 lines read
+
+Now I have the existing format. Let me create all the new agent files and update team.md.
+
+ÔùÅ Create agent directories (shell)
+  Ôöé New-Item -ItemType Directory -Path ".squad\agents\security",
+  Ôöé ".squad\agents\performance", ".squad\agents\api-design" -Force |
+  Ôöé Select-Object FullName
+  Ôöö 6 lines...
+
+ÔùÅ Edit team.md +5
+  Ôöö .squad\team.md
+
+ÔùÅ Create charter.md +50
+  Ôöö .squad\agents\security\charter.md
+
+ÔùÅ Create history.md +17
+  Ôöö .squad\agents\security\history.md
+
+ÔùÅ Create history.md +17
+  Ôöö .squad\agents\performance\history.md
+
+ÔùÅ Create charter.md +49
+  Ôöö .squad\agents\performance\charter.md
+
+ÔùÅ Create history.md +17
+  Ôöö .squad\agents\api-design\history.md
+
+ÔùÅ Create charter.md +49
+  Ôöö .squad\agents\api-design\charter.md
+
+Let me verify the final structure:
+
+ÔùÅ List directory .squad\agents
+  Ôöö 5 files found
+
+ÔùÅ Read team.md
+  Ôöé .squad\team.md
+  Ôöö 24 lines read
+
+All done. Here's what was created:
+
+**New agent directories** with `charter.md` + `history.md` each:
+- `.squad/agents/security/` ÔÇö **SecurityGuard**: SQL injection, auth, secrets, PCI DSS, CORS, webhooks, rate limiting
+- `.squad/agents/performance/` ÔÇö **PerformanceOptimizer**: N+1 queries, unbounded queries, async patterns, float currency, connection pooling, caching
+- `.squad/agents/api-design/` ÔÇö **APIArchitect**: REST conventions, idempotency keys, error formats, pagination, HTTP status codes, versioning
+
+**Updated** `.squad/team.md` with all 5 agents (scribe, ralph, security, performance, api-design) listed with roles and charter links.
+
+Each charter includes responsibilities, a 4-tier severity table (critical/high/medium/low), a review checklist, and work style ÔÇö matching the existing agent format.
+
+
+Changes   +204 -0
+Requests  3 Premium (1m 44s)
+Tokens    Ôåæ 261.4k ÔÇó Ôåô 4.3k ÔÇó 205.4k (cached)
