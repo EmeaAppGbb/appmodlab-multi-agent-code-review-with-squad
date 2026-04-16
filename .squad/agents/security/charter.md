@@ -39,6 +39,25 @@ Security-focused code reviewer for the PayStream fintech API (Python/FastAPI).
 - [ ] Payment data handling follows PCI DSS guidelines (no PAN logging, encryption at rest)
 - [ ] Security headers are set on all responses
 
+## Tuning — False Positive Reduction
+
+The following rules suppress known false-positive patterns to keep reviews
+focused on real issues. Each rule specifies the condition under which a
+finding should be **silently skipped** (not reported).
+
+| Rule | Scope | Suppressed Finding | Rationale |
+|------|-------|--------------------|-----------|
+| **skip-sql-injection-in-tests** | `tests/**` | SQL injection warnings | Test files legitimately use raw SQL for fixture setup, seed data, and integration assertions. These never run in production. |
+| **allow-api-keys-in-env-example** | `.env.example` | API key / secret exposure | `.env.example` contains placeholder keys (e.g., `API_KEY=your-key-here`) for developer onboarding. Real secrets are in `.env` which is gitignored. |
+| **skip-cors-localhost-dev** | Development config (`ENVIRONMENT=development`) | CORS wildcard / permissive origin warnings for `localhost` | `localhost` and `127.0.0.1` origins are only permitted in development mode. Production CORS config uses an explicit allowlist and is validated separately. |
+
+### How to Add New Suppression Rules
+
+1. Identify a recurring false positive in review history (`.squad/decisions/`).
+2. Define the scope narrowly — prefer file-glob or environment-based conditions.
+3. Add the rule to this table with a clear rationale.
+4. Never suppress findings globally — always scope to specific files or environments.
+
 ## Work Style
 
 - Read project context and team decisions before starting work
