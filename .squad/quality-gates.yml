@@ -1,0 +1,118 @@
+# Quality Gates Configuration
+# PayStream Fintech Payment API - Multi-Agent Code Review
+#
+# Defines quality gates, scoring weights, and merge/rejection policies
+# for the SecurityGuard, PerformanceOptimizer, and APIArchitect review agents.
+
+gates:
+
+  security_gate:
+    agent: SecurityGuard
+    description: "Blocks merge on critical security findings (SQL injection, auth bypass, secrets, PCI DSS violations)"
+    severity_limits:
+      critical:
+        max_findings: 0
+        action: block
+      high:
+        max_findings: 2
+        action: block
+      medium:
+        max_findings: 10
+        action: warn
+      low:
+        max_findings: ~
+        action: info
+    on_failure: block_merge
+
+  performance_gate:
+    agent: PerformanceOptimizer
+    description: "Blocks merge on critical performance issues (N+1 queries, missing async, currency precision loss)"
+    severity_limits:
+      critical:
+        max_findings: 0
+        action: block
+      high:
+        max_findings: 5
+        action: warn
+      medium:
+        max_findings: 15
+        action: info
+      low:
+        max_findings: ~
+        action: info
+    on_failure: block_merge
+
+  api_design_gate:
+    agent: APIArchitect
+    description: "Blocks merge on critical API design issues (broken contracts, missing idempotency, wrong error formats)"
+    severity_limits:
+      critical:
+        max_findings: 0
+        action: block
+      high:
+        max_findings: 3
+        action: warn
+      medium:
+        max_findings: 10
+        action: info
+      low:
+        max_findings: ~
+        action: info
+    on_failure: block_merge
+
+# Overall quality score: weighted average of per-gate scores (0-100)
+scoring:
+  weights:
+    security: 0.40
+    performance: 0.30
+    api_design: 0.20
+    code_quality: 0.10
+
+  thresholds:
+    excellent:
+      min_score: 90
+      label: "✅ Excellent"
+    good:
+      min_score: 75
+      label: "👍 Good"
+    acceptable:
+      min_score: 60
+      label: "⚠️ Acceptable"
+    poor:
+      min_score: 0
+      label: "❌ Poor"
+
+# Merge decision protocol
+rejection_protocol:
+
+  block_rules:
+    - condition: "any gate has critical findings"
+      action: block
+      message: "PR blocked: critical issue(s) detected. All critical findings must be resolved before merge."
+    - condition: "overall quality score < 60"
+      action: block
+      message: "PR blocked: quality score below minimum threshold (60). Address high-severity findings to raise the score."
+
+  warn_rules:
+    - condition: "overall quality score >= 60 AND < 75"
+      action: warn
+      message: "PR approved with warnings. Quality score is below 'good' threshold. Consider addressing remaining findings."
+
+  auto_approve_rules:
+    - condition: "overall quality score > 90 AND zero critical findings AND zero high findings"
+      action: auto_approve
+      message: "PR auto-approved: excellent quality score with no critical or high findings."
+
+  # Fallback: scores 75-90 with no critical findings → approved (no special annotation)
+  default_action: approve
+
+# Review execution settings
+execution:
+  timeout_seconds: 300
+  parallel: false
+  agent_order:
+    - SecurityGuard
+    - PerformanceOptimizer
+    - APIArchitect
+  retry_on_timeout: true
+  max_retries: 1
