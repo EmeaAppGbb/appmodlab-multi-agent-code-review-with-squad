@@ -28,6 +28,8 @@ The lab demonstrates how to balance automated review rigor with development velo
 
 PayStream is a Python FastAPI payment processing system where code quality is critical. Security vulnerabilities, performance issues, or API design mistakes can have significant financial and compliance impact.
 
+![Project Structure — PayStream fintech API layout with source code, Docker config, CI/CD workflow, and test suite](assets/screenshots/01-project-structure.png)
+
 **Tech Stack:**
 - Python 3.12 with FastAPI
 - SQLAlchemy 2.0 with PostgreSQL
@@ -35,6 +37,10 @@ PayStream is a Python FastAPI payment processing system where code quality is cr
 - Redis for rate limiting and caching
 - Celery for async task processing
 - Pydantic v2 for validation
+
+The application runs as a four-service Docker Compose architecture with FastAPI, PostgreSQL 16, Redis 7, and a Celery worker.
+
+![Docker Compose Architecture — Four-service stack: FastAPI app (port 8000), PostgreSQL 16, Redis 7, and Celery worker](assets/screenshots/02-docker-compose-architecture.png)
 
 **Key Features:**
 - Payment processing with Stripe integration
@@ -57,6 +63,8 @@ The codebase contains intentional issues across multiple categories:
 - Sensitive data exposure in error messages and logs
 - No rate limiting on authentication attempts
 
+![Security Issues — Intentional vulnerabilities: SQL injection, permissive CORS, and error exposure](assets/screenshots/03-security-issues.png)
+
 ### Performance Issues
 - N+1 query problems when loading related data
 - Missing database indexes on frequently queried columns
@@ -74,6 +82,8 @@ The codebase contains intentional issues across multiple categories:
 - Missing input validation
 - No API versioning
 - Poor error messages
+
+![Performance & API Design Issues — N+1 queries, unbounded result sets, and inconsistent error handling](assets/screenshots/04-performance-api-issues.png)
 
 ### Code Quality Issues
 - Missing docstrings
@@ -306,6 +316,10 @@ standards:
 ```
 
 ### Step 5: Configure Quality Gates
+
+The SQUAD pipeline brings together all specialized agents with severity-based rejection protocols and CI/CD integration.
+
+![SQUAD Pipeline & Quality Gates — Four specialized review agents with severity-based rejection protocol and CI/CD workflow](assets/screenshots/05-squad-pipeline-quality-gates.png)
 
 ```bash
 git checkout step-4-quality-gates
