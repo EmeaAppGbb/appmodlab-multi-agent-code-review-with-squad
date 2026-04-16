@@ -95,424 +95,107 @@ The codebase contains intentional issues across multiple categories:
 
 ## Step-by-Step Instructions
 
-### Step 1: Review Base Configuration
+### Step 1: Explore Application
 
-Start by examining the existing SQUAD setup:
-
-```bash
-# Switch to legacy branch
-git checkout legacy
-
-# Review the base Eyes agent configuration
-cat .squad/team.yml
-cat .squad/agents/eyes/config.yml
-```
-
-The base Eyes agent provides general code quality review but lacks specialized domain knowledge.
-
-### Step 2: Create Security Review Agent
-
-Create a specialized security reviewer:
+Begin by reviewing the PayStream project structure and source code to understand the codebase:
 
 ```bash
-git checkout step-1-security-agent
+# Review project structure
+ls -R src/
+cat docker-compose.yml
+cat pyproject.toml
+cat src/main.py
+cat src/api/merchants.py
+cat src/api/payments.py
 ```
 
-**Create `.squad/agents/security/config.yml`:**
+Tag: `step-01-explore-app`
 
-```yaml
-name: SecurityGuard
-role: Security Reviewer
-focus: Security vulnerabilities and PCI DSS compliance
+### Step 2: Initialize Squad
 
-checklist:
-  - SQL injection prevention (parameterized queries)
-  - XSS and CSRF protection
-  - Authentication and authorization
-  - Sensitive data protection (PII, API keys, secrets)
-  - Input validation and sanitization
-  - Secure password hashing
-  - Rate limiting on critical endpoints
-  - CORS configuration
-  - Webhook signature verification
-  - Error messages don't expose internals
-
-severity_classification:
-  critical:
-    - SQL injection vulnerabilities
-    - API keys or secrets in plaintext
-    - Missing authentication on sensitive endpoints
-    - Webhook signature verification bypassed
-  high:
-    - Weak JWT configuration
-    - Missing rate limiting
-    - Overly permissive CORS
-    - Sensitive data in logs or error messages
-  medium:
-    - Missing input validation
-    - Incomplete authorization checks
-    - Weak password requirements
-  low:
-    - Security headers not set
-    - Logging configuration issues
-
-patterns_to_detect:
-  sql_injection:
-    - String interpolation in SQL queries
-    - f-strings with user input in queries
-    - .execute() with unparameterized strings
-  
-  secrets_exposure:
-    - Plaintext API keys in database models
-    - Default secrets in config
-    - Credentials in error messages
-  
-  auth_bypass:
-    - Endpoints without authentication decorators
-    - Missing authorization checks
-    - No token blacklist for logout
-```
-
-**Update `.squad/team.yml`:**
-
-```yaml
-agents:
-  - name: eyes
-    role: Base Code Reviewer
-    config: agents/eyes/config.yml
-  
-  - name: security
-    role: Security Reviewer
-    config: agents/security/config.yml
-```
-
-Test the security agent:
+Initialize the SQUAD framework in the repository:
 
 ```bash
-# Create a sample PR with security issues
-git checkout -b test/security-issues
-# Make changes to introduce SQL injection
-squad review --agent security
+npx @bradygaster/squad-cli init
 ```
 
-### Step 3: Create Performance Review Agent
+This creates the `.squad/` directory with `team.md`, default agents (`scribe`, `ralph`), ceremonies, identity, skills, and GitHub workflows.
+
+Tag: `step-02-initialize-squad`
+
+### Step 3: Configure Reviewer Agents
+
+Use GitHub Copilot CLI to create three specialized reviewer agents:
 
 ```bash
-git checkout step-2-performance-agent
+gh copilot -- -p 'Create three specialized reviewer agents in .squad/agents/: SecurityGuard (security/charter.md), PerformanceOptimizer (performance/charter.md), APIArchitect (api-design/charter.md). Each with severity classification, review checklist, and work style. Update team.md.' --allow-all-tools --yolo
 ```
 
-**Create `.squad/agents/performance/config.yml`:**
+This creates three agents with charters covering SQL injection, N+1 queries, REST conventions, and more. Each agent has a defined focus area, severity classification, and detection patterns.
 
-```yaml
-name: PerformanceOptimizer
-role: Performance Reviewer
-focus: Database queries, caching, and async operations
+Tag: `step-03-reviewer-agents`
 
-checklist:
-  - N+1 query detection
-  - Missing database indexes
-  - Unbounded queries (no pagination)
-  - Inefficient aggregations (Python vs SQL)
-  - Proper use of async/await
-  - Connection pooling configuration
-  - Cache usage for expensive operations
-  - Bulk operations instead of loops
-  - Proper data types (Decimal for currency)
+### Step 4: Set Up Review Rules
 
-severity_classification:
-  critical:
-    - Unbounded queries that could return millions of rows
-    - N+1 queries in high-traffic endpoints
-  high:
-    - Missing indexes on frequently queried columns
-    - Synchronous processing in webhooks
-    - Float for currency values
-  medium:
-    - Inefficient aggregations
-    - Missing connection pooling
-    - No caching strategy
-  low:
-    - Missing async/await opportunities
-    - Suboptimal query structure
-
-detection_patterns:
-  n_plus_one:
-    - Loop over relationship without eager loading
-    - Multiple queries in iteration
-    - Missing joinedload() or selectinload()
-  
-  unbounded_query:
-    - .all() without .limit()
-    - No pagination parameters
-    - Large dataset processing in memory
-  
-  float_currency:
-    - Column(Float) for amount fields
-    - float type in Pydantic models for money
-```
-
-### Step 4: Create API Design Review Agent
+Define quality gates, review rules, and ceremonies:
 
 ```bash
-git checkout step-3-api-design-agent
+gh copilot -- -p 'Create .squad/quality-gates.yml with security/performance/api-design gates, weighted scoring, and rejection protocol. Create .squad/review-rules.md with escalation rules and override procedures. Update ceremonies.md with review ceremony.' --allow-all-tools --yolo
 ```
 
-**Create `.squad/agents/api-design/config.yml`:**
+This defines: block on critical findings, warn on high findings, auto-approve above quality score 90. Weighted scoring: Security 40%, Performance 30%, API Design 20%, Code Quality 10%.
 
-```yaml
-name: APIArchitect
-role: API Design Reviewer
-focus: REST conventions, consistency, and developer experience
+Tag: `step-04-review-rules`
 
-checklist:
-  - Consistent error response format
-  - Proper HTTP status codes
-  - Pagination on list endpoints
-  - Idempotency for non-idempotent operations
-  - Resource naming conventions
-  - API versioning
-  - Request/response validation
-  - Clear error messages
-  - Consistent date/time formats
-  - Proper use of HTTP methods
+### Step 5: Create Test PR for Review
 
-severity_classification:
-  critical:
-    - Breaking API changes without versioning
-    - Missing idempotency on critical operations (payments, refunds)
-  high:
-    - Inconsistent error formats
-    - Wrong HTTP status codes
-    - Missing pagination on large datasets
-  medium:
-    - Unclear error messages
-    - Inconsistent response structures
-    - Missing validation
-  low:
-    - Style inconsistencies
-    - Missing optional fields
-    - Documentation gaps
+Create a fraud detection module with intentional issues for the agents to review:
 
-standards:
-  error_format:
-    required_fields: [error, message, status_code]
-    optional_fields: [details, timestamp, request_id]
-  
-  pagination:
-    required_params: [page, per_page]
-    response_meta: [total, page, per_page, pages]
-  
-  http_status_codes:
-    - 200: Success
-    - 201: Created
-    - 400: Bad Request (validation)
-    - 401: Unauthorized
-    - 403: Forbidden
-    - 404: Not Found
-    - 409: Conflict
-    - 422: Unprocessable Entity
-    - 429: Too Many Requests
-    - 500: Internal Server Error
+```bash
+gh copilot -- -p 'Add src/api/fraud.py with intentional issues: SQL injection, missing auth, float currency, no pagination, inconsistent errors, PII logging. Update main.py to include router.' --allow-all-tools --yolo
 ```
 
-### Step 5: Configure Quality Gates
+This creates fraud detection endpoints with known vulnerabilities (SQL injection, missing authentication, float for currency, no pagination, inconsistent error formats, and PII logging).
 
-The SQUAD pipeline brings together all specialized agents with severity-based rejection protocols and CI/CD integration.
+Tag: `step-05-test-pr`
+
+### Step 6: Run Multi-Agent Review
+
+Execute the multi-agent code review across all API files:
+
+```bash
+gh copilot -- -p 'Review src/api/fraud.py, merchants.py, payments.py as SecurityGuard, PerformanceOptimizer, and APIArchitect. Provide structured findings with severity, line numbers, and quality scores.' --allow-all-tools --yolo
+```
+
+Results: All files **BLOCKED**. Quality scores: fraud.py = 16.5, merchants.py = 54.6, payments.py = 35.2.
 
 ![SQUAD Pipeline & Quality Gates — Four specialized review agents with severity-based rejection protocol and CI/CD workflow](assets/screenshots/05-squad-pipeline-quality-gates.png)
 
-```bash
-git checkout step-4-quality-gates
-```
+Tag: `step-06-multi-agent-review`
 
-**Create `.squad/quality-gates.yml`:**
+### Step 7: Handle Rejection & Revision
 
-```yaml
-version: 1.0
-
-gates:
-  security_gate:
-    description: Blocks merge if critical security issues found
-    rules:
-      - agent: security
-        severity: critical
-        max_findings: 0
-        action: block
-      
-      - agent: security
-        severity: high
-        max_findings: 2
-        action: block
-  
-  performance_gate:
-    description: Blocks merge if critical performance issues found
-    rules:
-      - agent: performance
-        severity: critical
-        max_findings: 0
-        action: block
-      
-      - agent: performance
-        severity: high
-        max_findings: 5
-        action: warn
-  
-  api_design_gate:
-    description: Ensures API consistency
-    rules:
-      - agent: api-design
-        severity: critical
-        max_findings: 0
-        action: block
-      
-      - agent: api-design
-        severity: high
-        max_findings: 3
-        action: warn
-
-overall_quality_score:
-  calculation: weighted_average
-  weights:
-    security: 0.4
-    performance: 0.3
-    api_design: 0.2
-    code_quality: 0.1
-  
-  thresholds:
-    excellent: 90
-    good: 75
-    acceptable: 60
-    poor: 0
-
-rejection_protocol:
-  block_conditions:
-    - Any critical findings from security agent
-    - Any critical findings from performance agent
-    - Any critical findings from api-design agent
-    - Quality score below 60
-  
-  warn_conditions:
-    - More than 5 high severity findings total
-    - Quality score between 60-75
-  
-  auto_approve_conditions:
-    - No critical or high findings
-    - Quality score above 90
-    - All automated tests passing
-```
-
-### Step 6: Test with Sample PRs
+Fix all critical and high severity issues identified in the review:
 
 ```bash
-git checkout step-5-demonstration
+gh copilot -- -p 'Fix all critical/high issues in fraud.py: SQL injection->ORM, add auth, add pagination, add idempotency key, use Decimal, use HTTPException, remove PII logging.' --allow-all-tools --yolo
 ```
 
-Create sample PRs demonstrating the review pipeline:
+All 7 critical/high issues resolved: SQL injection replaced with ORM queries, authentication added, pagination implemented, idempotency keys added, Decimal used for currency, HTTPException for errors, and PII logging removed.
 
-**PR #1: SQL Injection Fix**
+Tag: `step-07-rejection-revision`
+
+### Step 8: Quality Gates & Retrospective
+
+Re-review the fixed code and create documentation:
+
 ```bash
-git checkout -b fix/sql-injection
-# Fix the SQL injection in merchants.py
-# Change: query = f"SELECT * FROM merchants WHERE id = {merchant_id}"
-# To: merchant = db.query(Merchant).filter(Merchant.id == merchant_id).first()
-
-squad review
-# Expected: Security agent approves, quality score increases
+gh copilot -- -p 'Re-review fixed fraud.py with all 3 agents. Create REVIEW_GUIDE.md. Update security charter with false positive reduction rules.' --allow-all-tools --yolo
 ```
 
-**PR #2: Add Pagination**
-```bash
-git checkout -b feature/add-pagination
-# Add pagination to list_payments endpoint
+Before: **BLOCKED** (score ~25). After: **WARNING** (score ~59). Created `REVIEW_GUIDE.md` with review process documentation and updated the security charter with false positive reduction rules.
 
-squad review
-# Expected: API design agent notes improvement, performance agent approves
-```
-
-**PR #3: Fix N+1 Query**
-```bash
-git checkout -b perf/fix-n-plus-one
-# Add eager loading to merchant stats endpoint
-
-squad review
-# Expected: Performance agent approves, quality score increases
-```
-
-### Step 7: Tune Agent Sensitivity
-
-Based on review results, adjust severity levels and detection patterns to reduce false positives:
-
-```yaml
-# In security/config.yml
-tuning:
-  false_positive_reduction:
-    - Ignore SQL injection warnings in test files
-    - Allow developer API keys in .env.example
-    - Skip CORS warnings for localhost in development
-  
-  custom_rules:
-    - name: production_secrets
-      pattern: "JWT_SECRET.*=.*default"
-      severity: critical
-      message: "Production must not use default JWT secret"
-```
-
-### Step 8: Document Review Process
-
-Create `.squad/REVIEW_GUIDE.md`:
-
-```markdown
-# SQUAD Review Process Guide
-
-## Understanding Review Results
-
-Each PR receives reviews from multiple specialized agents:
-
-1. **SecurityGuard**: Focuses on vulnerabilities and compliance
-2. **PerformanceOptimizer**: Identifies query and scaling issues
-3. **APIArchitect**: Ensures REST consistency and usability
-4. **Eyes**: General code quality baseline
-
-## Interpreting Severity Levels
-
-- **Critical**: Must fix before merge (blocks PR)
-- **High**: Should fix before merge (may block based on count)
-- **Medium**: Address in this PR or create follow-up issue
-- **Low**: Consider for future improvement
-- **Info**: FYI, no action required
-
-## Quality Score Breakdown
-
-The overall quality score (0-100) is calculated as:
-- Security: 40%
-- Performance: 30%
-- API Design: 20%
-- Code Quality: 10%
-
-## Merge Criteria
-
-**Blocked if:**
-- Any critical findings
-- Quality score < 60
-- More than 2 high severity security findings
-- Failing automated tests
-
-**Warning if:**
-- Quality score 60-75
-- More than 5 total high severity findings
-
-**Auto-approved if:**
-- No critical or high findings
-- Quality score > 90
-- All tests passing
-
-## Handling False Positives
-
-If an agent flags a false positive:
-1. Add explanation in PR comments
-2. Request reviewer override
-3. Update agent configuration if pattern is common
-```
+Tag: `step-08-quality-gates`
 
 ## Key Concepts
 
