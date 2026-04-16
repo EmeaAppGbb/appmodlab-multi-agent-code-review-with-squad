@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import logging
 
-from src.api import payments, webhooks, merchants, reports
+from src.api import payments, webhooks, merchants, reports, fraud
 from src.middleware.auth import AuthMiddleware
 from src.middleware.audit import AuditMiddleware
 
@@ -34,6 +34,7 @@ app.include_router(payments.router, prefix="/api", tags=["payments"])
 app.include_router(webhooks.router, prefix="/api", tags=["webhooks"])
 app.include_router(merchants.router, prefix="/api", tags=["merchants"])
 app.include_router(reports.router, prefix="/api", tags=["reports"])
+app.include_router(fraud.router, prefix="/api", tags=["fraud"])
 
 
 @app.get("/")
