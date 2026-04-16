@@ -1,0 +1,59 @@
+ÔùÅ List directory src
+  Ôöö 10 files found
+
+ÔùÅ Read fraud.py
+  Ôöé src\api\fraud.py
+  Ôöö 106 lines read
+
+ÔùÅ List directory src\middleware
+  Ôöö 4 files found
+
+ÔùÅ Read payment.py
+  Ôöé src\models\payment.py
+  Ôöö 24 lines read
+
+ÔùÅ Search (grep)
+  Ôöé "get_current_user" (src)
+  Ôöö 13 lines found
+
+ÔùÅ Read payments.py
+  Ôöé src\api\payments.py
+  Ôöö L1:30 (30 lines read)
+
+ÔùÅ Read auth.py
+  Ôöé src\middleware\auth.py
+  Ôöö 73 lines read
+
+Now I have full context. Let me apply all fixes:
+
+ÔùÅ Edit fraud.py +46 -52
+  Ôöö src\api\fraud.py
+
+Now let me verify the final file and check for any existing tests:
+
+ÔùÅ Read fraud.py
+  Ôöé src\api\fraud.py
+  Ôöö 100 lines read
+
+ÔùÅ Search (glob)
+  Ôöé "tests/**/*fraud*"
+  Ôöö No matches found
+
+All 7 issues are fixed. Here's a summary of changes to `src/api/fraud.py`:
+
+| Issue | Fix |
+|-------|-----|
+| **SQL Injection** (lines 24, 52-54) | Replaced raw SQL with ORM queries (`db.query(Payment).filter(...)`) |
+| **Missing Auth** (lines 16, 77) | Added `current_user: User = Depends(get_current_user)` to both endpoints |
+| **Unbounded Query** (lines 84-88) | Added `page`/`per_page` query params with `.offset()/.limit()`, default 50 |
+| **Missing Idempotency** (line 16) | Added `Idempotency-Key` header with in-memory dedup cache |
+| **Float for currency** (lines 39-40, 99) | Replaced `float` with `Decimal` for all monetary comparisons and response amounts |
+| **Inconsistent error** (line 29) | Replaced dict return with `raise HTTPException(status_code=404)` |
+| **Sensitive data logging** (lines 32-36, 93) | Removed PII (email, amounts, full alert objects); logs only `payment_id` |
+
+Also removed `customer_email` from the alerts response to avoid leaking PII unnecessarily.
+
+
+Changes   +46 -52
+Requests  3 Premium (59s)
+Tokens    Ôåæ 177.4k ÔÇó Ôåô 3.1k ÔÇó 149.9k (cached)
