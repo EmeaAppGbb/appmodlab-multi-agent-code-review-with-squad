@@ -11,7 +11,7 @@ modernizationTools: []
 agenticTools: ["SQUAD"]
 tags: ["code-review", "fintech", "payment-processing", "security", "quality-gates"]
 extensions: ["github.copilot"]
-thumbnail: ""
+thumbnail: "https://raw.githubusercontent.com/EmeaAppGbb/appmodlab-multi-agent-code-review-with-squad/main/assets/thumbnail-gpt-image.png"
 video: ""
 version: "1.0.0"
 ---
